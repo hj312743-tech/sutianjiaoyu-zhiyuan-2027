@@ -1,0 +1,34 @@
+<view class="home-page">
+  <surface-backdrop />
+  <view class="hero">
+    <view class="year-row"><picker class="year-picker" range="{{years}}" value="{{yearIndex}}" bindchange="onYearChange" aria-label="模拟年度"><view class="year-value">{{years[yearIndex]}}<view class="year-chevron"></view></view></picker></view>
+    <image class="hero-campus" src="/assets/campus.svg" mode="aspectFit" aria-hidden="true"/>
+    <button class="hero-search" bindtap="lines" hover-class="pressed" aria-label="搜索院校或专业"><view class="search-circle"></view><text class="search-placeholder">搜索院校或专业</text><text class="search-action">搜索</text></button>
+  </view>
+  <view class="home-content">
+    <view class="navigation-panel">
+      <view class="primary-entries">
+        <button class="primary-entry admission-entry" bindtap="start" hover-class="pressed" aria-label="志愿模拟">
+          <view class="core-glass"></view><view class="entry-title">志愿模拟 <text class="title-chevron">›</text></view>
+          <view class="entry-tags"><text class="entry-pill">{{totalMax}}分</text><text class="entry-pill cet-entry" catchtap="cet" role="button">四级换算</text></view>
+          <image class="entry-art simulation-art" src="/assets/illustrations/simulation.svg" mode="aspectFit" aria-hidden="true"/>
+          <view class="entry-action">开始模拟 <text>›</text></view>
+        </button>
+        <button class="primary-entry line-entry" bindtap="lines" hover-class="pressed" aria-label="院校投档线">
+          <view class="core-glass"></view><view class="entry-title">院校投档线 <text class="title-chevron">›</text></view>
+          <view class="entry-tags"><text wx:for="{{cutoffYears}}" wx:key="*this" class="entry-pill">{{item}}</text><text class="entry-pill control-entry" catchtap="controls" role="button">省控线</text></view>
+          <image class="entry-art" src="/assets/illustrations/cutoffs.svg" mode="aspectFit" aria-hidden="true"/>
+          <view class="entry-action">查看投档线 <text>›</text></view>
+        </button>
+      </view>
+    </view>
+    <view class="simulation-card card">
+      <view class="simulation-heading"><text class="simulation-title">我的模拟</text><button class="all-records" bindtap="records">查看全部 ›</button></view>
+      <view class="simulation-stats">
+        <view class="simulation-stat"><view class="state-value">{{preferenceCount}}<text class="state-limit">/{{maxPreferences}}</text></view><text class="state-label">意向志愿</text></view>
+        <view class="simulation-stat"><view class="state-value">{{recordCount}}</view><text class="state-label">模拟方案</text></view>
+        <view class="simulation-stat"><view class="state-value recent-value" aria-label="{{recentLabel}}">{{recentText}}</view><text class="state-label">最近模拟</text></view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,19 @@
+<view class="page score-page"><surface-backdrop />
+<view class="score-heading"><view class="heading">填写成绩</view><text class="tag">2027模拟</text></view>
+<view class="card score-card">
+  <picker class="category-picker" range="{{categories}}" value="{{categoryIndex}}" bindchange="category" aria-label="专业大类">
+    <view class="category-row"><text class="label">专业大类</text><view class="category-value">{{form.category}}<text class="chevron">⌄</text></view></view>
+  </picker>
+  <view class="score-field">
+    <view class="row between"><text class="label">预估总分<text class="inline-note">（含外语）</text></text><text class="field-limit">500分</text></view>
+    <view class="input-box total-input"><input value="{{form.total}}" type="digit" data-key="total" bindinput="change" placeholder="请输入总分" maxlength="6" placeholder-class="placeholder" aria-label="预估总分，含外语成绩"/><text class="input-unit">分</text></view>
+  </view>
+  <view class="score-field foreign-field">
+    <view class="row between"><picker range="{{languageLabels}}" value="{{languageIndex}}" bindchange="language"><view class="label">{{languageLabels[languageIndex]}}<text class="chevron">⌄</text></view></picker><text class="field-limit">{{form.language === '英语' ? '710分' : '120分'}}</text></view>
+    <view class="input-box"><input wx:if="{{form.language === '英语'}}" value="{{form.cet}}" type="digit" data-key="cet" bindinput="change" placeholder="请输入四级最高分" maxlength="6" placeholder-class="placeholder" aria-label="大学英语四级最高成绩"/><input wx:else value="{{form.japanese}}" type="digit" data-key="japanese" bindinput="change" placeholder="请输入官方折算分" maxlength="6" placeholder-class="placeholder" aria-label="日语官方折算成绩"/></view>
+    <view class="conversion"><text>{{form.language === '英语' ? '英语折算' : '日语折算'}}</text><view><text class="conversion-value">{{foreignDisplay}}</text><text class="conversion-unit">分</text></view></view>
+  </view>
+</view>
+<view wx:if="{{error}}" class="notice amber" role="alert">{{error}}</view>
+<button class="primary continue-button" bindtap="save">选择院校专业 ›</button>
+</view>

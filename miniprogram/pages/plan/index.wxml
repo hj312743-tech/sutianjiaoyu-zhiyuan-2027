@@ -1,0 +1,17 @@
+<view class="page">
+<surface-backdrop />
+<view class="heading">志愿填报</view><view class="page-meta"><text class="tag">2027模拟</text><text class="tag">平行志愿</text><text class="tag">最多8个</text></view>
+<view wx:if="{{profile}}" class="card score-strip"><view><view class="small muted">{{profile.category}}</view><view class="score-value">{{total}}<text class="score-unit">分</text></view></view><button class="mini-button" bindtap="score">修改成绩</button></view>
+<view wx:else class="card empty"><view class="empty-title">尚未填写成绩</view><button class="primary" bindtap="score">填写成绩</button></view>
+<view class="section-head"><text class="section-title">意向志愿 {{items.length}}/8</text><button class="link" bindtap="add">＋ 添加志愿</button></view>
+<view wx:for="{{items}}" wx:key="id" class="card preference-card {{draggedId === item.id ? 'dragging' : ''}}">
+<view class="preference-heading"><text class="tag">志愿 {{index + 1}}</text><button class="drag-handle" data-id="{{item.id}}" bindlongpress="dragStart" catchtouchmove="dragMove" bindtouchend="dragEnd" aria-label="长按调整志愿顺序">排序 ≡</button><button class="remove" bindtap="remove" data-id="{{item.id}}" aria-label="删除{{item.college}}{{item.major}}">移除</button></view>
+<button class="open-major" data-id="{{item.id}}" bindtap="detail"><view class="college-name">{{item.college}}</view><view class="major-name">{{item.major}}</view></button>
+<view class="page-meta"><text class="tag">{{item.category}}</text><text class="tag">{{item.hasHistory ? '2025—2026' : '数据不足'}}</text></view>
+<view class="history-inline"><text>2026 <text class="strong blue">{{item.line2026}}</text></text><text>2025 <text class="strong">{{item.line2025}}</text></text><text>计划 <text class="strong">{{item.plan}}</text></text></view>
+<view wx:if="{{!item.eligibility.ok}}" class="notice amber">{{item.eligibility.reason}}</view>
+<view class="card-actions"><text class="tag muted">2026历史计划</text><view class="row"><button class="order-control" disabled="{{index === 0}}" data-id="{{item.id}}" data-direction="-1" bindtap="move" aria-label="上移志愿">↑</button><button class="order-control" disabled="{{index === items.length - 1}}" data-id="{{item.id}}" data-direction="1" bindtap="move" aria-label="下移志愿">↓</button></view></view>
+</view>
+<view wx:if="{{!items.length}}" class="card empty"><view class="empty-title">暂无意向志愿</view><button class="primary" bindtap="add">选择院校专业</button></view>
+<button class="primary" bindtap="simulate" disabled="{{!items.length || !profile || busy}}" loading="{{busy}}">{{busy ? '计算中' : '开始模拟'}}</button>
+</view>

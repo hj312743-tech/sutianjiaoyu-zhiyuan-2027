@@ -1,0 +1,25 @@
+<view class="page tab-page">
+<surface-backdrop />
+<view wx:if="{{section === 'colleges'}}" class="search"><view class="search-symbol"></view><input value="{{query}}" bindinput="input" placeholder="搜索院校或专业" placeholder-class="placeholder" aria-label="搜索院校专业"/><text class="search-submit">搜索</text></view>
+<view class="glass-panel">
+<view class="segmented"><button class="segment {{section === 'colleges' ? 'active' : ''}}" data-section="colleges" bindtap="section">院校投档线</button><button class="segment {{section === 'controls' ? 'active' : ''}}" data-section="controls" bindtap="section">省控线</button></view>
+<block wx:if="{{section === 'colleges'}}">
+<view class="filters"><picker class="filter category-filter" range="{{categories}}" value="{{categoryIndex}}" bindchange="category"><view>{{categories[categoryIndex]}} ⌄</view></picker><picker class="filter" range="{{years}}" value="{{yearIndex}}" bindchange="year"><view>{{years[yearIndex]}}年 ⌄</view></picker><picker class="filter sort-filter" range="{{sorts}}" value="{{sortIndex}}" bindchange="sort"><view>{{sorts[sortIndex]}} ⌄</view></picker><button class="filter range-toggle" bindtap="toggleRange">分数 ⌄</button></view>
+<view wx:if="{{showScoreRange || minimum || maximum}}" class="score-filter"><input value="{{minimum}}" type="digit" data-key="minimum" bindinput="range" placeholder="最低分" placeholder-class="placeholder" aria-label="投档线最低分"/><text>—</text><input value="{{maximum}}" type="digit" data-key="maximum" bindinput="range" placeholder="最高分" placeholder-class="placeholder" aria-label="投档线最高分"/><button class="link" bindtap="reset">重置</button></view>
+<view class="list-heading"><text class="heading results-title">院校专业</text><text>共 {{total}} 个</text></view>
+<view class="dataset-row"><text class="tag">2026历史计划</text><button class="link" bindtap="score">{{profile ? '修改成绩' : '填写成绩'}} ›</button></view>
+<view wx:for="{{items}}" wx:key="id" class="card college-card"><button class="college-open" bindtap="open" data-id="{{item.id}}" hover-class="pressed"><view class="row"><view class="college-avatar">{{item.initial}}</view><view class="grow"><view class="college-name">{{item.college}}</view><view class="major-name">{{item.major}}</view></view><text class="open-chevron">›</text></view>
+<view class="college-meta"><text class="tag">{{item.category}}</text><text class="small muted">{{item.historicalOnly ? '历史记录' : '2026计划 ' + item.plan + '人'}}</text></view>
+<view class="stats"><view class="stat"><view class="stat-value blue">{{item.line2026}}</view><view class="stat-label">2026</view></view><view class="stat"><view class="stat-value">{{item.line2025}}</view><view class="stat-label">2025</view></view><view class="stat"><view class="stat-value {{item.change > 0 ? 'amber' : 'green'}}">{{item.change}}</view><view class="stat-label">变化</view></view></view></button>
+<view class="card-actions"><button class="link" bindtap="open" data-id="{{item.id}}">专业详情 ›</button><button wx:if="{{!item.historicalOnly}}" class="mini-button" bindtap="add" data-id="{{item.id}}" disabled="{{item.selected}}">{{item.selected ? '已加入' : '＋ 加入志愿'}}</button><text wx:else class="tag muted">无匹配计划</text></view></view>
+<view wx:if="{{!items.length}}" class="card empty"><view class="empty-title">暂无匹配专业</view><button class="secondary" bindtap="reset">重置筛选</button></view>
+<button wx:if="{{items.length < total}}" class="secondary" bindtap="more">加载更多</button>
+<view class="selection-bar"><view class="strong">意向志愿 <text class="blue">{{selectedCount}} / 8</text></view><button class="mini-button" bindtap="plan">志愿单 ›</button></view>
+</block>
+<block wx:else>
+<view class="list-heading"><text class="heading results-title">省控线</text><button class="link" bindtap="sources">数据来源 ›</button></view>
+<view class="page-meta"><text class="tag">2026</text><text class="tag">2025</text><text class="tag">2024</text></view>
+<view class="card control-table"><view class="table-row table-header"><text class="table-name">专业大类</text><text class="table-cell">2026</text><text class="table-cell">2025</text><text class="table-cell">2024</text></view><view wx:for="{{controls}}" wx:key="category" class="table-row"><text class="table-name">{{item.category}}</text><text class="table-cell blue strong">{{item.scores['2026']}}</text><text class="table-cell">{{item.scores['2025']}}</text><text class="table-cell">{{item.scores['2024']}}</text></view></view>
+</block>
+</view>
+</view>

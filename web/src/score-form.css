@@ -1,0 +1,17 @@
+.score-form{display:block;min-width:0;max-width:100%;padding:2px 5px;margin-bottom:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#9fc5df transparent}
+.score-toolbar{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;min-width:max-content;min-height:24px;white-space:nowrap}
+.score-input{display:flex;flex:none;align-items:center;gap:5px;height:24px;padding:0 7px;border:1px solid #bed9ea;border-radius:999px;background:#ffffffb8;box-shadow:inset 0 1px 0 #fff;transition:border-color .15s,box-shadow .15s}
+.score-input>span{font-size:12px;font-weight:650;line-height:1.4;color:#587e9b}
+.score-input:focus-within{border-color:#58a6e7;box-shadow:0 0 0 3px #429ff019,inset 0 1px 0 #fff;background:#ffffffed}
+.score-input-box{display:flex;align-items:center;gap:5px;min-width:0}
+.score-input-box>input{width:52px;min-width:0;padding:0;border:0;background:transparent;color:#2d5c7d;font:700 16px/1.3 'Segoe UI',Arial,sans-serif;outline:none;letter-spacing:0}
+.score-input-box>input::placeholder{font-family:'Microsoft YaHei','PingFang SC',sans-serif;font-size:14px;font-weight:500;color:#83a0b6}
+.score-input-box>span{font-size:12px;color:#7697ac}
+.score-total{margin-left:6px;border-color:#a7d1ed;background:#eaf6ffd9}
+.score-total input{width:52px;color:#217ec2}
+.score-foreign input{width:40px}
+.score-foreign .converted-score{display:inline-flex;align-items:center;align-self:auto;justify-content:center;gap:3px;width:auto;height:auto;min-height:0;margin:0 0 0 2px;padding:2px 5px;border:0;border-radius:999px;background:#e5f4f45c;box-shadow:none;white-space:nowrap;font-size:11px;color:#69949c}
+.score-foreign .converted-score>strong{font:650 13px/1.25 'Segoe UI',Arial,sans-serif;color:#438b95}
+.score-foreign .converted-score>span{font-size:11px}
+@media(max-width:800px){.score-form{padding:2px 5px;scrollbar-width:none}.score-form::-webkit-scrollbar{display:none}.score-toolbar{min-height:28px}.score-input{height:28px}}
+@media print{.score-form{break-inside:avoid;overflow:visible}.score-input{background:#fff}}

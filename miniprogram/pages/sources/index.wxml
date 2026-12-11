@@ -1,0 +1,20 @@
+<view class="page source-page"><surface-backdrop />
+<block wx:if="{{!document}}">
+<view class="heading">数据来源</view>
+<view wx:for="{{groups}}" wx:key="year" wx:for-item="group" class="source-group">
+  <view class="section-head"><text class="section-title">{{group.year}}年</text></view>
+  <button wx:for="{{group.documents}}" wx:key="id" class="card source-card" data-id="{{item.id}}" bindtap="open" hover-class="pressed">
+    <view class="source-icon"><image src="/assets/illustrations/cutoffs.svg" mode="aspectFit"/></view>
+    <view class="grow"><view class="source-title">{{item.title}}</view><view class="source-meta"><text class="tag">{{item.year}}</text><text class="source-publisher">{{item.publisher}}</text></view></view><text class="source-chevron">›</text>
+  </button>
+</view>
+</block>
+<block wx:else>
+  <view class="viewer-heading"><view class="heading">{{document.year}}年{{document.title}}</view><text class="page-count">{{pageIndex + 1}} / {{document.pages.length}}</text></view>
+  <scroll-view class="original-scroll" scroll-y="true" scroll-top="0">
+    <image class="original-image" src="{{currentImage}}" mode="widthFix" bindload="loaded" binderror="failed" bindtap="preview" aria-label="官方原文，点击放大"/>
+    <view wx:if="{{error}}" class="notice amber">{{error}}</view>
+  </scroll-view>
+  <view class="viewer-actions"><button class="secondary" data-direction="-1" bindtap="turn" disabled="{{pageIndex === 0}}">上一页</button><button class="primary" bindtap="preview">放大原文</button><button class="secondary" data-direction="1" bindtap="turn" disabled="{{pageIndex === document.pages.length - 1}}">下一页</button></view>
+</block>
+</view>

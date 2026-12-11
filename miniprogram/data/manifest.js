@@ -1,0 +1,1 @@
+module.exports = {"version":"2026.12.06.2","updatedAt":"2026-12-06","planYear":2026,"cutoffYears":[2025,2026],"controlYears":[2024,2025,2026],"majorCount":512,"collegeCount":54,"categoryCount":21,"matchedTwoYears":419,"verification":"2025、2026官方投档表逐行核对；2024—2026省控线原图核对","excludedSpecialPlans":true};

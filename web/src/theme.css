@@ -1,0 +1,308 @@
+:root {
+  --navy: #294b90;
+  --brand-blue: #2e6fcc;
+  --brand-indigo: #3947dd;
+  --brand-gradient: linear-gradient(125deg, var(--brand-blue), #3964cf 52%, var(--brand-indigo));
+  --brand-tint: linear-gradient(110deg, #e5effc, #edf2fe 54%, #e8eaff);
+  --blue: #2b60b6;
+  --ink: #243755;
+  --muted: #526781;
+  --line: #d5e0ef;
+  --surface-blue: #eef4fc;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 0% 18%, #d5e5fb, #d5e5fb00 65%),
+    radial-gradient(ellipse at 100% 90%, #dfe2ff, #dfe2ff00 62%),
+    linear-gradient(145deg, #e5eefc, #f2f6fd 50%, #e9ecfe);
+}
+
+.app {
+  background: transparent;
+}
+
+.app-header {
+  background: var(--brand-gradient);
+  border-bottom: 1px solid #ffffff38;
+  box-shadow: 0 4px 16px #2e6fcc20;
+}
+
+.header-inner {
+  min-height: 44px;
+  gap: 8px;
+}
+
+.brand {
+  gap: 7px;
+}
+
+.brand .brand-icon {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.brand h1 {
+  color: #fff;
+}
+
+.header-category,
+.header-language {
+  border-color: #ffffffb3;
+  background: #f7faff;
+}
+
+.header-category select,
+.header-language select,
+.header-control > strong {
+  color: var(--navy);
+}
+
+.header-control select,
+.header-control-note,
+.header-language > span {
+  color: var(--muted);
+}
+
+.header-tools > .icon-button {
+  color: #fff;
+}
+
+.header-tools > .icon-button:hover:not(:disabled) {
+  color: #fff;
+  background: #ffffff26;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline-color: var(--brand-blue);
+}
+
+.app-header :is(.brand, .header-tools > button):focus-visible {
+  outline-color: #fff;
+  outline-offset: 1px;
+}
+
+.glass,
+.glass.school-card:nth-child(n) {
+  border-color: var(--line);
+  background: #fff;
+  box-shadow: 0 3px 14px #3f619410;
+  backdrop-filter: none;
+}
+
+.glass:is(.score-form, .preference-panel, .workspace-nav) {
+  border-color: #d9e4f4;
+  background: #ffffff99;
+}
+
+.glass::before {
+  content: none;
+}
+
+.preference-row {
+  border-color: #e0e8f3;
+  background: #ffffffaa;
+  box-shadow: none;
+}
+
+.preference-row.focused {
+  border-color: #acc8ef;
+  background: var(--brand-tint);
+  box-shadow: inset 3px 0 var(--brand-blue);
+}
+
+.rank {
+  color: var(--navy);
+  background: #e5edf9;
+}
+
+.focused .rank,
+.button.primary {
+  color: #fff;
+  border-color: #3b66c7;
+  background: var(--brand-gradient);
+  box-shadow: 0 2px 6px #2e6fcc20;
+}
+
+.button.primary:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.slot-picker,
+.button,
+.score-input {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--muted);
+}
+
+.slot-picker.filled,
+.score-input-box > input,
+.glass.school-card:nth-child(n) h2,
+.modal-header h2,
+.record-heading h2 {
+  color: var(--ink);
+}
+
+.preference-row.score-inversion .slot-picker.filled,
+.preference-row.score-inversion .line-cell:not(.previous) .cutoff-score > strong {
+  color: #b13d4b;
+}
+
+.score-input > span,
+.score-input-box > span,
+.score-input-box > input::placeholder,
+.selected-count,
+.glass.school-card:nth-child(n) .school-card-footer,
+.school-card-content > div,
+.segmented button,
+.report-overview > div > span {
+  color: var(--muted);
+}
+
+.score-total,
+.score-foreign .converted-score {
+  background: var(--surface-blue);
+  border-color: #b9cde9;
+  color: var(--muted);
+}
+
+.score-total input,
+.score-foreign .converted-score > strong,
+.line-cell strong,
+.selected-count strong,
+.report-overview strong,
+.picker-option.selected,
+.segmented button.active {
+  color: var(--blue);
+}
+
+.plan-actions {
+  border-top-color: var(--line);
+}
+
+.workspace-nav button {
+  color: var(--muted);
+}
+
+.workspace-nav button:hover {
+  background: var(--surface-blue);
+}
+
+.workspace-nav button.active {
+  color: #fff;
+  background: var(--brand-gradient);
+  border-color: #3b66c7;
+  box-shadow: none;
+}
+
+.picker,
+.modal,
+.toast {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px #203f8929;
+}
+
+.modal-backdrop {
+  background: #172a4d4d;
+}
+
+.picker-option:hover:not(:disabled),
+.selected-tag,
+.glass.school-card:nth-child(n) .school-icon:not(.emblem) {
+  color: var(--blue);
+  background: var(--surface-blue);
+}
+
+@media (max-width: 550px) {
+  .header-inner {
+    display: grid;
+    grid-template-areas: "brand tools" "category language";
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 4px 8px;
+    padding-block: 5px;
+  }
+
+  .brand {
+    grid-area: brand;
+    justify-self: start;
+  }
+
+  .brand .brand-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .header-language {
+    grid-area: language;
+    margin-left: 0;
+  }
+
+  .header-tools {
+    grid-area: tools;
+    justify-self: end;
+  }
+
+  .header-category {
+    grid-area: category;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .header-category-picker {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .header-category-size {
+    overflow: hidden;
+    padding-right: 22px;
+  }
+
+  .header-category-picker select {
+    text-overflow: ellipsis;
+  }
+
+  .header-control > .select-field {
+    width: 88px;
+  }
+
+  .header-control:has(.header-control-note) {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 4px;
+    row-gap: 0;
+  }
+
+  .header-control-note {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+}
+
+@media print {
+  :root,
+  .app,
+  .app-header,
+  .glass:is(.score-form, .preference-panel, .workspace-nav) {
+    background: #fff;
+  }
+
+  .app-header,
+  .glass {
+    box-shadow: none;
+  }
+
+  .brand h1 {
+    color: var(--ink);
+  }
+}

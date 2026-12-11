@@ -1,0 +1,6 @@
+<view class="tabbar">
+  <button wx:for="{{tabs}}" wx:key="path" class="tab {{selected === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="switchTab" aria-label="{{item.title}}" aria-selected="{{selected === index}}">
+    <image class="tab-icon" src="/assets/tabbar/{{item.icon}}{{selected === index ? '-active' : ''}}.svg" aria-hidden="true" />
+    <text class="tab-label">{{item.title}}</text>
+  </button>
+</view>

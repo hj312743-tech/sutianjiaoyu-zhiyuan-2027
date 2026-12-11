@@ -1,0 +1,18 @@
+<view class="page"><surface-backdrop /><block wx:if="{{report}}">
+<view class="heading">模拟结果</view><view class="page-meta"><text class="tag">2027模拟</text></view>
+<view class="card report-hero"><view class="report-caption">方案达线概率</view><view class="report-probability">{{overallText}}</view><view class="report-score">{{report.profile.category}} · {{report.score}}分 · {{report.results.length}}个志愿</view><view class="report-foot">情景估算 · 非实际录取率</view></view>
+<view wx:if="{{scoreParts}}" class="card"><view class="section-title">成绩构成</view><view class="score-breakdown"><text>公共课 {{scoreParts.publicScore}}</text><text>外语 {{scoreParts.foreign}}</text><text>理论 {{scoreParts.theory}}</text><text>技能 {{scoreParts.skill}}</text></view></view>
+<view wx:if="{{comparison}}" class="card"><view class="section-title">方案对比</view><view class="stats"><view class="stat"><view class="stat-value">{{comparison.oldOverall}}</view><view class="stat-label">调整前 · {{comparison.oldScore}}分</view></view><view class="stat"><view class="stat-value blue">{{comparison.newOverall}}</view><view class="stat-label">调整后 · {{report.score}}分</view></view><view class="stat"><view class="stat-value green">{{comparison.delta === null ? '—' : comparison.delta}}</view><view class="stat-label">百分点变化</view></view></view><view class="page-meta"><text class="tag">稳妥志愿 {{comparison.oldSafe}} → {{comparison.newSafe}}</text></view></view>
+<view class="section-head"><text class="section-title">志愿分析</text><button class="link" bindtap="sources">数据来源 ›</button></view>
+<view wx:for="{{report.results}}" wx:key="id" class="card result-card"><view class="row between"><text class="tag">志愿 {{index + 1}}</text><text class="tag {{item.risk.tone}}">{{item.risk.label}}</text></view><view class="college-name">{{item.college}}</view><view class="major-name">{{item.major}}</view>
+<view class="probability-row"><view><text class="probability {{item.risk.tone}}">{{item.probabilityText}}</text><view class="small muted">专业达线</view></view><view class="ordered"><text class="ordered-value">{{item.orderedText}}</text><view class="small muted">顺序投档</view></view></view>
+<view wx:if="{{item.probability !== null}}" class="probability-track"><view class="probability-fill {{item.risk.tone}}" style="width:{{item.probability}}%"></view></view>
+<view class="result-details"><view><text>2026</text><text class="strong">{{item.line2026}}</text></view><view><text>2025</text><text class="strong">{{item.line2025}}</text></view><view><text>参考线</text><text class="strong">{{item.model ? item.model.mean : '—'}}</text></view><view><text>分差</text><text class="strong {{item.margin >= 0 ? 'green' : 'amber'}}">{{item.margin === null ? '—' : (item.margin > 0 ? '+' : '') + item.margin}}</text></view></view>
+<view class="page-meta"><text class="tag muted">2026计划 {{item.plan}}人</text></view></view>
+<view class="section-head"><text class="section-title">调整建议</text></view><view class="card">
+<view class="risk-count"><text class="tag green">稳妥 {{report.safe}}</text><text class="tag amber">高风险 {{report.highRisk}}</text><text class="tag">共 {{report.results.length}} 个</text></view>
+<view wx:for="{{actionSuggestions}}" wx:key="*this" class="suggestion"><view class="suggestion-dot"></view><text>{{item}}</text></view>
+</view>
+<view class="bottom-actions"><button class="secondary" bindtap="save">{{saved ? '已保存' : '保存方案'}}</button><button class="primary" bindtap="adjust">调整志愿</button></view>
+<button class="link method-link" bindtap="sources">数据来源 ›</button><view class="footer-tags"><text class="tag muted">2026历史计划</text></view>
+</block><view wx:else class="card empty"><view class="heading">模拟结果</view><view class="empty-title">暂无模拟结果</view><button class="primary" bindtap="start">开始模拟</button></view></view>

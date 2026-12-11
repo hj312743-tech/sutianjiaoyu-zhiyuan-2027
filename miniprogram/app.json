@@ -1,0 +1,42 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/colleges/index",
+    "pages/records/index",
+    "pages/score/index",
+    "pages/plan/index",
+    "pages/report/index",
+    "pages/detail/index",
+    "pages/sources/index"
+  ],
+  "window": {
+    "backgroundColor": "#f1f7fc",
+    "navigationBarBackgroundColor": "#187bd5",
+    "navigationBarTitleText": "江苏专转本志愿模拟",
+    "navigationBarTextStyle": "white",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/colleges/index",
+        "text": "投档线"
+      },
+      {
+        "pagePath": "pages/records/index",
+        "text": "我的方案"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "usingComponents": {
+    "surface-backdrop": "/components/surface-backdrop/index"
+  }
+}

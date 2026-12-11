@@ -1,0 +1,20 @@
+{
+  "name": "jiangsu-transfer-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "node scripts/serve-web.cjs",
+    "build": "node scripts/build-web.cjs",
+    "start": "node scripts/serve-web.cjs --production"
+  },
+  "dependencies": {
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^26.1.0"
+  }
+}
