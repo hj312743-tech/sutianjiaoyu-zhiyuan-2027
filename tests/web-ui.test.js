@@ -92,6 +92,34 @@ test('志愿表隐藏表头并保留各列，按实际投档分显示涨跌与�
   }, { profile: { ...DEFAULT_PROFILE, category: '财经类', total: '420' }, slots });
 });
 
+test('志愿表显示匹配院校大类专业的2024投档分，缺年不借用其他专业并可查看原表', async () => {
+  const slots = emptySlots();
+  const cases = [
+    ['08a8f1f74e9b', '365'],
+    ['9100cc0a9252', '344'],
+    ['6d312cfd6c00', '—'],
+  ];
+  cases.forEach(([id], index) => { slots[index] = { id, collegeCode: catalog.find(id).collegeCode }; });
+  await withApp(async ({ click }) => {
+    const rows = [...document.querySelectorAll('.preference-row')];
+    assert.equal(rows.length, 8);
+    assert.ok(rows.every(row => row.children.length === 6));
+    for (const [index, [, score]] of cases.entries()) {
+      const cell = rows[index].querySelector('[data-year="2024"]');
+      assert.equal(cell.querySelector('.cutoff-year').textContent, '24年');
+      assert.equal(cell.querySelector('strong').textContent, score);
+    }
+    assert.equal(rows[2].querySelector('[aria-label="查看C志愿2024原表"]').disabled, true);
+    assert.equal(rows[3].querySelector('[data-year="2024"] strong').textContent, '—');
+    assert.equal(rows[3].querySelector('[data-year="2024"] button'), null);
+    assert.equal(rows[0].querySelector('[data-year="2026"] strong').textContent, '382');
+    assert.equal(rows[0].querySelector('[data-year="2025"] strong').textContent, '372');
+    assert.equal(rows[0].querySelector('.cutoff-change').textContent, '+10');
+    await click(document.querySelector('[aria-label="查看A志愿2024原表"]'));
+    assert.match(document.querySelector('.original-paper img').getAttribute('src'), /2024/);
+  }, { profile: { ...DEFAULT_PROFILE, category: '管理类(理)', total: '420' }, slots });
+});
+
 test('分数倒挂仅标记后位院校专业，调整顺序与移除前项会实时更新', async () => {
   const slots = emptySlots();
   const lower = catalog.find('9100cc0a9252');

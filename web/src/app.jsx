@@ -15,6 +15,7 @@ import './refinements.css';
 import './score-form.css';
 import './workspace-layout.css';
 import './theme.css';
+import './cutoff-history.css';
 
 const { emptySlots, cleanWorkspace, cleanDraft, updateDraftSlots, updateDraftProfile, matchesLanguage, idsFromSlots, moveSlot, getScoreInversions, validateWebProfile, validateWorkspace, exportCsv } = workspace;
 const DRAFT_KEY = 'jiangsu-transfer-web-draft-v1', RECORD_KEY = 'jiangsu-transfer-web-records-v1';
@@ -53,7 +54,7 @@ function CutoffCell({ year, score = '—', plan, change = '—', slot, original,
     </span>}
   </span>;
 
-  return <div className={year === 2025 ? 'line-cell previous' : 'line-cell'}>
+  return <div className={year < 2026 ? 'line-cell previous' : 'line-cell'} data-year={year}>
     {onOpen ? <button type="button" aria-label={`查看${slot}志愿${year}原表`} aria-describedby={descriptionId} disabled={!original} onClick={() => onOpen(original)}>{content}</button> : content}
   </div>;
 }
@@ -154,6 +155,7 @@ function App() {
         const letter = letters[index];
         const major = catalog.find(slot.id);
         const cutoff = major ? catalog.decorate(major) : null;
+        const cutoff2024 = major ? model.historyFor(major).find(row => row.year === 2024)?.score : undefined;
         const college = majors.find(m => m.collegeCode === slot.collegeCode);
         const openOriginal = major ? setOriginal : undefined;
 
@@ -176,8 +178,12 @@ function App() {
           </div>
           <CutoffCell year={2026} slot={letter} score={cutoff?.line2026} plan={cutoff?.plan} change={cutoff?.change}
             original={major && schoolOriginal(2026, major.collegeCode)} onOpen={openOriginal} />
-          <CutoffCell year={2025} slot={letter} score={cutoff?.line2025}
-            original={major && schoolOriginal(2025, major.collegeCode)} onOpen={openOriginal} />
+          <div className="historical-cutoffs">
+            <CutoffCell year={2025} slot={letter} score={cutoff?.line2025}
+              original={major && schoolOriginal(2025, major.collegeCode)} onOpen={openOriginal} />
+            <CutoffCell year={2024} slot={letter} score={cutoff2024}
+              original={major && cutoff2024 != null && schoolOriginal(2024, major.collegeCode)} onOpen={openOriginal} />
+          </div>
           <div className="row-actions">
             <IconButton icon={ArrowUp} label={`上移${letter}志愿`} disabled={index === 0} onClick={e => { e.stopPropagation(); reorder(index, index - 1); }} />
             <IconButton icon={ArrowDown} label={`下移${letter}志愿`} disabled={index === 7} onClick={e => { e.stopPropagation(); reorder(index, index + 1); }} />

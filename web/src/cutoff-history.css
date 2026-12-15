@@ -1,0 +1,51 @@
+.historical-cutoffs {
+  display: grid;
+  grid-template-rows: repeat(2, 16px);
+  align-content: center;
+  min-width: 0;
+  height: 32px;
+}
+
+.historical-cutoffs .line-cell,
+.historical-cutoffs .line-cell > button,
+.historical-cutoffs .cutoff-content,
+.historical-cutoffs .cutoff-score {
+  height: 16px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.historical-cutoffs .line-cell > button {
+  padding: 0 4px;
+}
+
+.historical-cutoffs .cutoff-score {
+  gap: 4px;
+}
+
+.historical-cutoffs .cutoff-year {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.historical-cutoffs .cutoff-score > strong {
+  font-size: 16px;
+  line-height: 16px;
+}
+
+@media (max-width: 800px) {
+  .preference-row > .historical-cutoffs {
+    grid-column: 3;
+    grid-row: 3;
+    align-self: center;
+  }
+
+  .historical-cutoffs .line-cell {
+    justify-content: flex-start;
+    padding-left: 4px;
+  }
+
+  .historical-cutoffs .line-cell > button {
+    padding: 0;
+  }
+}
