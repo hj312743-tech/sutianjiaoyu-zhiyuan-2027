@@ -6,7 +6,7 @@ const outdir = path.join(root, 'dist');
 const options = { absWorkingDir: root, entryPoints: ['web/src/app.jsx'], bundle: true, outdir, entryNames: 'app', format: 'esm', platform: 'browser', target: ['chrome110', 'safari16'], minify: true, define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'info' };
 async function prepare() {
   await fs.mkdir(outdir, { recursive: true });
-  await Promise.all(['index.html', 'favicon.png'].map(name => fs.copyFile(path.join(root, 'web', name), path.join(outdir, name))));
+  await Promise.all(['index.html', 'favicon.png', '08e0643e2888a6e101dc2e00817d8e6d.txt'].map(name => fs.copyFile(path.join(root, 'web', name), path.join(outdir, name))));
   await fs.cp(path.join(root, 'miniprogram/assets/originals'), path.join(outdir, 'assets/originals'), { recursive: true });
   await fs.cp(path.join(root, 'web/assets/college-originals'), path.join(outdir, 'assets/college-originals'), { recursive: true });
   await fs.cp(path.join(root, 'web/assets/originals'), path.join(outdir, 'assets/originals'), { recursive: true });
