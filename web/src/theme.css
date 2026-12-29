@@ -56,13 +56,13 @@
   background: #f7faff;
 }
 
-.header-category select,
+.header-category,
 .header-language select,
 .header-control > strong {
   color: var(--navy);
 }
 
-.header-control select,
+.header-control,
 .header-control-note,
 .header-language > span {
   color: var(--muted);
@@ -223,7 +223,7 @@ a:focus-visible {
   background: var(--surface-blue);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 750px) {
   .header-inner {
     display: grid;
     grid-template-areas: "brand tools" "category language";
@@ -254,50 +254,44 @@ a:focus-visible {
 
   .header-category {
     grid-area: category;
-    min-width: 0;
-    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: space-between;
   }
 
-  .header-category-picker {
-    flex: 1 1 auto;
-    min-width: 0;
+  .header-category > .header-select {
+    flex: 1 0 auto;
+    justify-content: center;
+    align-self: flex-start;
   }
 
-  .header-category-size {
-    overflow: hidden;
-    padding-right: 22px;
-  }
-
-  .header-category-picker select {
-    text-overflow: ellipsis;
-  }
-
-  .header-control > .select-field {
-    width: 88px;
+  .header-control {
+    flex: 1 0 auto;
+    justify-content: space-evenly;
   }
 
   .header-control:has(.header-control-note) {
     display: grid;
-    grid-template-columns: auto auto;
-    column-gap: 4px;
+    grid-template-columns: auto 1fr auto;
     row-gap: 0;
   }
 
   .header-control-note {
-    grid-column: 1 / -1;
+    grid-column: 2 / -1;
     white-space: normal;
   }
 }
 
-@media (max-width: 385px) {
+@media (max-width: 399px) {
   .header-language > span { display: none; }
   .header-language > .select-field { width: 46px; }
 }
 
-@media (max-width: 350px) {
+@media (max-width: 369px) {
   .header-inner { padding-inline: 6px; column-gap: 5px; }
-  .header-category { gap: 3px; padding-right: 4px; }
-  .header-category-picker select { font-size: 13px; }
+  .header-category { padding-inline: 6px; font-size: 13px; }
+  .header-control { gap: 4px; font-size: 12px; }
+  .header-control::before { margin-inline: 5px 1px; }
+  .header-select { gap: 2px; }
   .header-language { padding-inline: 5px; }
 }
 

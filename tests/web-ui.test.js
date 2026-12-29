@@ -347,11 +347,13 @@ test('标题旁省控线支持五年切换和大类联动，查看历史不改�
   });
   for (const [year, value] of [['2026', '263'], ['2025', '262'], ['2024', '220'], ['2023', '276'], ['2022', '259']]) {
     await select(selector, year);
+    assert.equal(document.querySelector('.header-control .header-select > span').textContent, year + '省控线');
     assert.equal(document.querySelector(`[aria-label="${year}省控线分数"]`).textContent, value);
     assert.equal(localStorage.getItem(DRAFT_KEY), draft);
   }
   assert.deepEqual(JSON.parse(localStorage.getItem(RECORD_KEY)), records);
   await select(document.querySelector('.app-header [aria-label="专业大类"]'), '电子信息类');
+  assert.equal(document.querySelector('.header-category > .header-select > span').textContent, '电子信息类');
   assert.equal(selector.value, '2022');
   assert.equal(document.querySelector('[aria-label="2022省控线分数"]').textContent, '125');
   assert.equal(document.querySelector('.header-control-note').textContent, '不含技能分');

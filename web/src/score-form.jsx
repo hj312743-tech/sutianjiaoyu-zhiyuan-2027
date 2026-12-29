@@ -1,16 +1,33 @@
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import catalog from '../../miniprogram/utils/catalog.js';
 import controls from '../data/controls.json';
 import { Select } from './components.jsx';
 import { categoryName } from './references.jsx';
+
+function HeaderSelect({ label, value, text, onChange, children }) {
+  return <label className="header-select">
+    <span aria-hidden="true">{text}</span>
+    <ChevronDown size={14} aria-hidden="true" />
+    <select aria-label={label} value={value} onChange={event => onChange(event.target.value)}>{children}</select>
+  </label>;
+}
 
 export function CategoryControl({ profile, onChange }) {
   const [year, setYear] = useState('2026');
   const reference = controls.find(row => row.category === profile.category);
   const years = Object.keys(reference.scores).sort((a, b) => b - a);
   return <div className="header-category">
-    <div className="header-category-picker"><span className="header-category-size" aria-hidden="true">{categoryName(profile.category)}</span><Select label="专业大类" className="header-category-field" value={profile.category} onChange={value => onChange('category', value)}>{catalog.categories.map(category => <option value={category} key={category}>{categoryName(category)}</option>)}</Select></div>
-    <div className="header-control"><Select label="省控线年份" value={year} onChange={setYear}>{years.map(value => <option key={value} value={value}>{value}省控线</option>)}</Select><strong aria-label={`${year}省控线分数`}>{reference.scores[year]}</strong>{reference.notes?.[year] && <span className="header-control-note">{reference.notes[year]}</span>}</div>
+    <HeaderSelect label="专业大类" value={profile.category} text={categoryName(profile.category)} onChange={value => onChange('category', value)}>
+      {catalog.categories.map(category => <option value={category} key={category}>{categoryName(category)}</option>)}
+    </HeaderSelect>
+    <div className="header-control">
+      <HeaderSelect label="省控线年份" value={year} text={`${year}省控线`} onChange={setYear}>
+        {years.map(value => <option key={value} value={value}>{value}省控线</option>)}
+      </HeaderSelect>
+      <strong aria-label={`${year}省控线分数`}>{reference.scores[year]}</strong>
+      {reference.notes?.[year] && <span className="header-control-note">{reference.notes[year]}</span>}
+    </div>
   </div>;
 }
 

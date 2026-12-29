@@ -5,18 +5,53 @@
 .brand-icon{width:24px;height:25px;border-radius:7px;box-shadow:0 3px 10px #347cb31c}
 .brand-icon>svg{width:18px;height:18px}
 .brand h1{font-size:16px;line-height:1.35;font-weight:750;letter-spacing:0;white-space:nowrap}
-.header-category{display:flex;flex:none;align-items:center;gap:7px;padding:0 7px 0 0;border:1px solid #bcd9ea;border-radius:8px;background:#f9fdffad;min-height:28px}
-.header-category-picker{position:relative;flex:none}
-.header-category-size{display:block;visibility:hidden;padding:0 28px 0 8px;white-space:nowrap;font-size:14px;font-weight:700;line-height:26px}
-.header-category-picker>.header-category-field{position:absolute;inset:0;width:100%;min-width:0}
-.header-category .select-field>span,.header-language .select-field>span{display:none}
-.header-category .select-wrap{height:26px}
-.header-category select{height:100%;padding:0 22px 0 8px;font-size:14px;line-height:1.4;font-weight:700}
-.header-category .select-wrap>svg{right:5px;width:15px}
-.header-control{display:flex;align-items:center;gap:4px;color:#6286a0;font-size:13px;font-weight:600;white-space:nowrap}
-.header-control>.select-field{width:98px;min-width:0}
-.header-control select{font-size:13px;font-weight:600;color:#6286a0;padding:0 20px 0 0}
-.header-control .select-wrap>svg{right:1px;width:13px}
+.header-category {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline: 9px;
+  border: 1px solid #bcd9ea;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.header-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 28px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.header-select > svg { flex: none; color: #678da8; }
+/* Size the field from the visible text and arrow, keeping the native picker on top. */
+.header-select > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.header-select:focus-within { outline: 2px solid var(--brand-blue); border-radius: 4px; }
+.header-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.header-control::before {
+  content: "";
+  height: 15px;
+  width: 1px;
+  margin: 0 3px 0 9px;
+  background: var(--line);
+}
+.header-language .select-field>span{display:none}
 .header-control>strong{font-size:15px;font-weight:700;color:#326d92}
 .header-control-note{font-size:12px;font-weight:500;color:#71859a}
 .header-language{display:flex;flex:none;align-items:center;gap:5px;margin-left:auto;padding:0 7px 0 8px;min-height:28px;border:1px solid #c5dfed;border-radius:8px;background:#f7fcffb5}
@@ -98,7 +133,6 @@
 }
 @media(max-width:550px){
   .main{padding:6px 10px 9px}.brand-icon{width:24px;height:25px}.brand h1{font-size:16px}
-  .header-category{gap:7px}.header-control{font-size:13px}.header-control select{font-size:13px}.header-control>.select-field{width:98px}.header-control>strong{font-size:15px}
   .workspace-nav{padding:3px}.workspace-nav nav{gap:2px}.workspace-nav button{font-size:14px;padding:6px 4px}.workspace-nav svg{display:none}
 }
 @media print{.workspace-nav,.header-tools{display:none}.app{max-width:none;padding-bottom:0}.header-inner{overflow:visible}.main{padding:0}.preference-columns{min-width:0}.header-language{display:none}}
