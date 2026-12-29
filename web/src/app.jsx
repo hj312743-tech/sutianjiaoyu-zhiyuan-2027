@@ -8,6 +8,7 @@ import workspace from '../state.cjs';
 import branding from '../config.cjs';
 import ScoreForm, { CategoryControl, LanguageControl } from './score-form.jsx';
 import webSources from '../data/sources.json';
+import plans2026 from '../data/plans-2026.json';
 import { Button, IconButton, Select, Modal, Picker } from './components.jsx';
 import { OriginalViewer, CollegeCards, Controls, schoolOriginal, categoryName } from './references.jsx';
 import './styles.css';
@@ -43,20 +44,36 @@ function Report({ report, onClose, onSave, onPressure }) {
     <div className="modal-actions"><Button icon={Save} className="primary" onClick={onSave}>保存方案</Button><Button onClick={onClose}>调整志愿</Button></div>
   </Modal>;
 }
-function MajorDetails({ major, onClose, onOriginal }) {
-  const m = catalog.decorate(major);
-  return <Modal title={`${m.college} · ${m.major}`} onClose={onClose}><dl className="detail-list"><div><dt>专业代码</dt><dd>{m.majorCode}</dd></div><div><dt>2027 计划</dt><dd>{m.plan} 人</dd></div><div><dt>学费 / 年</dt><dd>{m.tuition ? `${m.tuition.toLocaleString()} 元` : '—'}</dd></div><div><dt>外语要求</dt><dd>{m.language}</dd></div>{m.requirement && <div><dt>专科专业要求</dt><dd>{m.requirement}</dd></div>}{m.note && <div><dt>备注</dt><dd>{m.note}</dd></div>}</dl><div className="modal-actions">{[2026, 2025].map(year => { const entry = schoolOriginal(year, m.collegeCode); return entry && <Button key={year} icon={FileText} onClick={() => onOriginal(entry)}>{year} 原表</Button>; })}</div></Modal>;
+// Match the track as well as the major. Major codes can change between years.
+function previousPlan({ collegeCode, category, major }) {
+  return plans2026[[collegeCode, category, major].join('|')] ?? 0;
 }
 
-function CutoffCell({ year, score = '—', plan, change = '—', slot, original, onOpen }) {
+function PlanChange({ plan, previous }) {
+  const delta = plan - previous;
+  const trend = !previous ? 'new' : delta > 0 ? 'expanded' : delta < 0 ? 'reduced' : 'steady';
+  const text = !previous ? '新增' : delta > 0 ? `扩招${delta}人` : delta < 0 ? `缩招${-delta}人` : '持平';
+  const description = previous ? `2026 年计划 ${previous} 人，2027 年${text}` : '2027 年新增招生计划';
+  return <span className={`plan-change ${trend}`} title={description} aria-label={description}>{text}</span>;
+}
+
+function MajorDetails({ major, onClose, onOriginal }) {
+  const m = catalog.decorate(major);
+  return <Modal title={`${m.college} · ${m.major}`} onClose={onClose}><dl className="detail-list"><div><dt>专业代码</dt><dd>{m.majorCode}</dd></div><div><dt>2027 计划</dt><dd>{m.plan} 人 <PlanChange plan={m.plan} previous={previousPlan(m)} /></dd></div><div><dt>2026 计划</dt><dd>{previousPlan(m)} 人</dd></div><div><dt>学费 / 年</dt><dd>{m.tuition ? `${m.tuition.toLocaleString()} 元` : '—'}</dd></div><div><dt>外语要求</dt><dd>{m.language}</dd></div>{m.requirement && <div><dt>专科专业要求</dt><dd>{m.requirement}</dd></div>}{m.note && <div><dt>备注</dt><dd>{m.note}</dd></div>}</dl><div className="modal-actions">{[2026, 2025].map(year => { const entry = schoolOriginal(year, m.collegeCode); return entry && <Button key={year} icon={FileText} onClick={() => onOriginal(entry)}>{year} 原表</Button>; })}</div></Modal>;
+}
+
+function CutoffCell({ year, score = '—', plan, previous, change = '—', slot, original, onOpen }) {
   const difference = change === '—' ? null : Number(change);
   const trend = difference > 0 ? 'rising' : difference < 0 ? 'falling' : 'steady';
   const descriptionId = `cutoff-${slot}-${year}`;
   const content = <span className="cutoff-content" id={descriptionId}>
-    <span className="cutoff-score"><span className="cutoff-year">{year % 100}年</span><strong>{score}</strong></span>
+    <span className="cutoff-score">
+      <span className="cutoff-year">{year % 100}年</span><strong>{score}</strong>
+      {difference != null && <span className={`cutoff-change ${trend}`} title="2026 年较 2025 年的投档分变化">{change}</span>}
+    </span>
     {plan != null && <span className="cutoff-meta">
       <span>27计划 {plan}</span>
-      {difference != null && <span className={`cutoff-change ${trend}`} title="2026 年较 2025 年的投档分变化">{change}</span>}
+      <PlanChange plan={plan} previous={previous} />
     </span>}
   </span>;
 
@@ -182,7 +199,7 @@ function App() {
             </button>
             {major && <IconButton icon={Info} label={`${letter}志愿专业条件`} onClick={() => setDetail(major)} />}
           </div>
-          <CutoffCell year={2026} slot={letter} score={cutoff?.line2026} plan={cutoff?.plan} change={cutoff?.change}
+          <CutoffCell year={2026} slot={letter} score={cutoff?.line2026} plan={cutoff?.plan} previous={major && previousPlan(major)} change={cutoff?.change}
             original={major && schoolOriginal(2026, major.collegeCode)} onOpen={openOriginal} />
           <div className="historical-cutoffs">
             <CutoffCell year={2025} slot={letter} score={cutoff?.line2025}
@@ -211,7 +228,7 @@ function App() {
     {modal === 'clear' && <Modal title="清空志愿" onClose={() => setModal(null)}><p>确认清空当前志愿表？</p><div className="modal-actions"><Button onClick={() => setModal(null)}>取消</Button><Button className="primary" onClick={() => { setSlots(emptySlots()); setFocus(0); setModal(null); }}>确认清空</Button></div></Modal>}
     {modal?.deleteRecord && <Modal title="删除方案" onClose={() => setModal(null)}><p>确认删除此方案？</p><div className="modal-actions"><Button onClick={() => setModal(null)}>取消</Button><Button className="primary" onClick={() => { const next = records.filter(r => r.id !== modal.deleteRecord); try { localStorage.setItem(RECORD_KEY, JSON.stringify(next)); setRecords(next); setModal(null); } catch { setToast('删除失败，请检查存储权限'); } }}>确认删除</Button></div></Modal>}
     {modal === 'conditions' && <Modal title="报考条件" onClose={() => setModal(null)}><div className="conditions-form"><Select label="外语语种" value={profile.language} onChange={value => updateProfile('language', value)}><option>英语</option><option>日语</option></Select><label className="form-label">专科专业代码<input aria-label="专科专业代码" value={profile.vocationalCode} placeholder="六位代码" maxLength={7} onChange={e => updateProfile('vocationalCode', e.target.value)} /></label></div><div className="modal-actions"><Button className="primary" onClick={() => setModal(null)}>完成</Button></div></Modal>}
-    {modal === 'data' && <Modal title="数据说明" onClose={() => setModal(null)}><dl className="detail-list"><div><dt>专业计划</dt><dd>2027 年普通在校生计划</dd></div><div><dt>院校投档线</dt><dd>2022—2026 年官方原表</dd></div><div><dt>省控线</dt><dd>2022—2026 年</dd></div><div><dt>四级换算</dt><dd>四级成绩 × 17%，四舍五入取整，最高 120 分</dd></div><div><dt>成绩总分</dt><dd>包含外语折算成绩</dd></div><div><dt>模拟依据</dt><dd>历年趋势、分数波动与已知招生规模</dd></div><div><dt>报考压力</dt><dd>基于历年波动的升降情景，非实际报考人数预测</dd></div></dl><div className="source-links">{webSources.filter(s => /^cutoffs/.test(s.id) || s.id === 'plans2027').sort((a, b) => b.id.localeCompare(a.id)).map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer">{s.title}<ExternalLink size={17} /></a>)}</div></Modal>}
+    {modal === 'data' && <Modal title="数据说明" onClose={() => setModal(null)}><dl className="detail-list"><div><dt>专业计划</dt><dd>2027 年普通在校生计划</dd></div><div><dt>计划变化</dt><dd>2027 年与 2026 年同校、同专业、同报考类别的计划人数之差。2026 年含原建档立卡专项。</dd></div><div><dt>分数变化</dt><dd>2026 年与 2025 年的投档分之差</dd></div><div><dt>院校投档线</dt><dd>2022—2026 年官方原表</dd></div><div><dt>省控线</dt><dd>2022—2026 年</dd></div><div><dt>四级换算</dt><dd>四级成绩 × 17%，四舍五入取整，最高 120 分</dd></div><div><dt>成绩总分</dt><dd>包含外语折算成绩</dd></div><div><dt>模拟依据</dt><dd>历年趋势、分数波动与已知招生规模</dd></div><div><dt>报考压力</dt><dd>基于历年波动的升降情景，非实际报考人数预测</dd></div></dl><div className="source-links">{webSources.filter(s => /^cutoffs/.test(s.id) || s.id === 'plans2027' || s.id === 'plans2026').sort((a, b) => b.id.localeCompare(a.id)).map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer">{s.title}<ExternalLink size={17} /></a>)}</div></Modal>}
     {toast && <div className="toast" role="status"><Check size={20} /><span>{toast}</span><IconButton icon={X} label="关闭提示" onClick={() => setToast('')} /></div>}
   </div>;
 }

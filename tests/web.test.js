@@ -8,6 +8,18 @@ const DEFAULT_PROFILE = { ...blankProfile, languageFilter: '英语', total: '295
 const eligible = catalog.majors.filter(m => m.category === DEFAULT_PROFILE.category && catalog.eligibility(m, DEFAULT_PROFILE).ok);
 const slot = major => ({ collegeCode: major.collegeCode, id: major.id });
 
+test('计划对比按2026总计划统计，含专项且同一专业的文理计划分别计算', () => {
+  const plans = require('../web/data/plans-2026.json');
+  assert.equal(Object.values(plans).reduce((total, n) => total + n, 0), 30417);
+  assert.equal(plans['1110|管理类(理)|行政管理'], 30);
+  assert.equal(plans['1807|管理类(文)|养老服务管理'], 85);
+  assert.equal(plans['1807|管理类(理)|养老服务管理'], 15);
+  for (const m of catalog.majors) {
+    const key = [m.collegeCode, m.category, m.major].join('|');
+    assert.equal(Object.hasOwn(plans, key), m.history.some(row => row.year === 2026), key);
+  }
+});
+
 test('分数倒挂比较跳过空位和缺少当年分数的志愿', () => {
   const lower = catalog.find('9100cc0a9252');
   const higher = catalog.find('08a8f1f74e9b');
