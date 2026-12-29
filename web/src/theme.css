@@ -31,6 +31,21 @@
   gap: 8px;
 }
 
+.brand {
+  gap: 7px;
+}
+
+.brand .brand-icon {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
 .brand h1 {
   color: #fff;
 }
@@ -220,6 +235,11 @@ a:focus-visible {
   .brand {
     grid-area: brand;
     justify-self: start;
+  }
+
+  .brand .brand-icon {
+    width: 28px;
+    height: 28px;
   }
 
   .header-language {

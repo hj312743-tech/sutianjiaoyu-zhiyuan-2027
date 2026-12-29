@@ -1,3 +1,3 @@
 const APP_TITLE = '2027江苏专转本模拟志愿填报';
-const DISPLAY_TITLE = '27江苏专转本志愿填报';
+const DISPLAY_TITLE = '江苏专转本模拟志愿填报';
 module.exports = { APP_TITLE, DISPLAY_TITLE };

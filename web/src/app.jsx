@@ -149,6 +149,7 @@ function App() {
   return <div className="app">
     <header className="app-header"><div className="header-inner">
       <button type="button" className="brand" aria-label="返回模拟志愿" onClick={() => setTab('workspace')}>
+        <img className="brand-icon" src="/favicon.png" alt="苏天教育" width="32" height="32" />
         <h1>{branding.DISPLAY_TITLE}</h1>
       </button>
       <CategoryControl profile={profile} onChange={updateProfile} />
