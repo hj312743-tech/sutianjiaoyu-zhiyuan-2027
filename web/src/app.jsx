@@ -149,7 +149,6 @@ function App() {
   return <div className="app">
     <header className="app-header"><div className="header-inner">
       <button type="button" className="brand" aria-label="返回模拟志愿" onClick={() => setTab('workspace')}>
-        <img className="brand-icon" src="/favicon.png" alt="" width="40" height="40" />
         <h1>{branding.DISPLAY_TITLE}</h1>
       </button>
       <CategoryControl profile={profile} onChange={updateProfile} />
@@ -201,6 +200,7 @@ function App() {
       {tab === 'controls' && <Controls category={profile.category} onOpen={setOriginal} onCategory={value => { updateProfile('category', value); setTab('workspace'); }} />}
       {tab === 'records' && <section className="records-grid">{records.map(record => { const value = cleanWorkspace(record.workspace); return <article className="record-card glass" key={record.id}><div className="record-heading"><FileText size={25} /><h2>{record.name}</h2><IconButton icon={Trash2} label={`删除${record.name}`} onClick={() => setModal({ deleteRecord: record.id })} /></div><div className="record-summary"><span>{categoryName(value.profile.category)}</span><strong>{value.profile.total || '—'} 分</strong><span>{idsFromSlots(value.slots).length} 个志愿</span></div><Button onClick={() => { setDraft(cleanDraft(value)); setFocus(0); setTab('workspace'); setToast(planNotice(record.workspace, value, '方案已载入')); }}>载入方案</Button></article>; })}{!records.length && <div className="glass empty-state"><FolderOpen size={34} /><p>暂无保存方案</p><Button className="primary" onClick={() => setTab('workspace')}>填写志愿</Button></div>}</section>}
     <footer className="workspace-nav glass"><nav aria-label="主导航">{tabs.map(t => <button type="button" key={t.id} aria-label={t.title} aria-current={tab === t.id ? 'page' : undefined} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}><t.icon size={19} /><span>{t.title}</span></button>)}</nav></footer>
+      <small className="site-credit">@苏天教育科技有限公司</small>
     </main>
     {picker && <Picker {...picker} profile={profile} slots={slots} onChangeProfile={updateProfile} onSelect={selectItem} onClose={() => setPicker(null)} />}
     {original && <OriginalViewer key={`${original.year}-${original.code || original.name}`} entry={original} onClose={() => setOriginal(null)} />}

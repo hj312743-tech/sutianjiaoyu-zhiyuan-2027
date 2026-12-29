@@ -31,21 +31,6 @@
   gap: 8px;
 }
 
-.brand {
-  gap: 7px;
-}
-
-.brand .brand-icon {
-  display: block;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  box-shadow: none;
-}
-
 .brand h1 {
   color: #fff;
 }
@@ -237,11 +222,6 @@ a:focus-visible {
     justify-self: start;
   }
 
-  .brand .brand-icon {
-    width: 28px;
-    height: 28px;
-  }
-
   .header-language {
     grid-area: language;
     margin-left: 0;
@@ -286,6 +266,55 @@ a:focus-visible {
   .header-control-note {
     grid-column: 1 / -1;
     white-space: normal;
+  }
+}
+
+.site-credit {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+@media screen and (max-width: 800px), screen and (pointer: coarse) and (max-height: 550px) {
+  .app {
+    --nav-height: 52px;
+    --nav-offset: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 0;
+  }
+
+  .main {
+    padding-bottom: calc(var(--nav-height) + var(--nav-offset) + 12px);
+    scroll-padding-bottom: calc(var(--nav-height) + var(--nav-offset) + 12px);
+  }
+
+  .glass.workspace-nav {
+    position: fixed;
+    bottom: var(--nav-offset);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(680px, calc(100% - 20px));
+    height: var(--nav-height);
+    margin: 0;
+    padding: 3px;
+    border-radius: 15px;
+    background: #fffffffa;
+    box-shadow: 0 4px 20px #294b9029, 0 1px 4px #294b9014;
+  }
+
+  .workspace-nav nav {
+    height: 100%;
+    gap: 2px;
+  }
+
+  .workspace-nav button {
+    flex: 1 1 0;
+    height: 100%;
+    padding-inline: 2px;
+    font-size: clamp(13px, 4vw, 15px);
+    border-radius: 11px;
   }
 }
 

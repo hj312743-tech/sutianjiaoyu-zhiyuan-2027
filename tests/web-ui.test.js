@@ -54,6 +54,9 @@ test('实际网页数字输入可逐字编辑，整数折算及时更新且保�
   const cet = document.querySelector('[aria-label="四级成绩"]');
   assert.equal(total.type, 'text'); assert.equal(total.inputMode, 'decimal'); assert.equal(cet.inputMode, 'numeric');
   assert.equal(document.querySelector('h1').textContent, DISPLAY_TITLE);
+  assert.equal(DISPLAY_TITLE, '27江苏专转本志愿填报');
+  assert.equal(document.querySelector('.brand img'), null);
+  assert.equal(document.querySelector('main > .site-credit:last-child').textContent, '@苏天教育科技有限公司');
   await input(cet, '503');
   assert.equal(document.querySelector('.converted-score strong').textContent, '86');
   for (const value of ['', '4', '40', '400']) { await input(total, value); assert.equal(total.value, value); }
