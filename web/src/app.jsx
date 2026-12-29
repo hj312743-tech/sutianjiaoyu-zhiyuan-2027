@@ -21,7 +21,13 @@ const { emptySlots, cleanWorkspace, cleanDraft, updateDraftSlots, updateDraftPro
 const DRAFT_KEY = 'jiangsu-transfer-web-draft-v1', RECORD_KEY = 'jiangsu-transfer-web-records-v1';
 const letters = 'ABCDEFGH';
 function readStorage(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
-const initial = cleanDraft(readStorage(DRAFT_KEY, null));
+const savedDraft = readStorage(DRAFT_KEY, null);
+const initial = cleanDraft(savedDraft);
+function planNotice(saved, current, fallback) {
+  const before = Array.isArray(saved?.slots) ? saved.slots.filter(slot => slot?.id).length : 0;
+  const removed = before - idsFromSlots(current.slots).length;
+  return removed > 0 ? `已按2027年计划移除 ${removed} 个不符合条件的志愿` : fallback;
+}
 
 function Report({ report, onClose, onSave, onPressure }) {
   const reference = report.admissionReference;
@@ -39,7 +45,7 @@ function Report({ report, onClose, onSave, onPressure }) {
 }
 function MajorDetails({ major, onClose, onOriginal }) {
   const m = catalog.decorate(major);
-  return <Modal title={`${m.college} · ${m.major}`} onClose={onClose}><dl className="detail-list"><div><dt>专业代码</dt><dd>{m.majorCode}</dd></div><div><dt>2026 计划</dt><dd>{m.plan} 人</dd></div><div><dt>学费 / 年</dt><dd>{m.tuition ? `${m.tuition.toLocaleString()} 元` : '—'}</dd></div><div><dt>外语要求</dt><dd>{m.language}</dd></div>{m.requirement && <div><dt>专科专业要求</dt><dd>{m.requirement}</dd></div>}{m.note && <div><dt>备注</dt><dd>{m.note}</dd></div>}</dl><div className="modal-actions">{[2026, 2025].map(year => { const entry = schoolOriginal(year, m.collegeCode); return entry && <Button key={year} icon={FileText} onClick={() => onOriginal(entry)}>{year} 原表</Button>; })}</div></Modal>;
+  return <Modal title={`${m.college} · ${m.major}`} onClose={onClose}><dl className="detail-list"><div><dt>专业代码</dt><dd>{m.majorCode}</dd></div><div><dt>2027 计划</dt><dd>{m.plan} 人</dd></div><div><dt>学费 / 年</dt><dd>{m.tuition ? `${m.tuition.toLocaleString()} 元` : '—'}</dd></div><div><dt>外语要求</dt><dd>{m.language}</dd></div>{m.requirement && <div><dt>专科专业要求</dt><dd>{m.requirement}</dd></div>}{m.note && <div><dt>备注</dt><dd>{m.note}</dd></div>}</dl><div className="modal-actions">{[2026, 2025].map(year => { const entry = schoolOriginal(year, m.collegeCode); return entry && <Button key={year} icon={FileText} onClick={() => onOriginal(entry)}>{year} 原表</Button>; })}</div></Modal>;
 }
 
 function CutoffCell({ year, score = '—', plan, change = '—', slot, original, onOpen }) {
@@ -49,7 +55,7 @@ function CutoffCell({ year, score = '—', plan, change = '—', slot, original,
   const content = <span className="cutoff-content" id={descriptionId}>
     <span className="cutoff-score"><span className="cutoff-year">{year % 100}年</span><strong>{score}</strong></span>
     {plan != null && <span className="cutoff-meta">
-      <span>计划 {plan}</span>
+      <span>27计划 {plan}</span>
       {difference != null && <span className={`cutoff-change ${trend}`} title="2026 年较 2025 年的投档分变化">{change}</span>}
     </span>}
   </span>;
@@ -68,7 +74,7 @@ function App() {
   const [picker, setPicker] = useState(null), [modal, setModal] = useState(null);
   const [original, setOriginal] = useState(null), [detail, setDetail] = useState(null), [report, setReport] = useState(null);
   const [busy, setBusy] = useState(false), [fullscreen, setFullscreen] = useState(false);
-  const [toast, setToast] = useState(''), [name, setName] = useState(''), [dragged, setDragged] = useState(null);
+  const [toast, setToast] = useState(() => planNotice(savedDraft, initial, '')), [name, setName] = useState(''), [dragged, setDragged] = useState(null);
   const mainRef = useRef(null);
   useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [tab]);
   const [records, setRecords] = useState(() => {
@@ -193,7 +199,7 @@ function App() {
       })}</div><div className="plan-actions"><IconButton icon={RotateCcw} label="清空志愿" disabled={!slots.some(s => s.collegeCode)} onClick={() => setModal('clear')} /><span className="selected-count">已选 <strong>{count}</strong> / 8</span><div className="plan-action-buttons"><Button icon={Download} disabled={!count} onClick={exportPlan}>导出</Button><Button icon={Save} disabled={!count} onClick={requestSave}>保存方案</Button><Button icon={Sparkles} className="primary" disabled={!count || total == null || Boolean(error) || busy} onClick={simulate}>{busy ? '计算中…' : '模拟分析'}</Button></div></div></section></>}
       {tab === 'catalog' && <CollegeCards onOpen={setOriginal} initialCategory={profile.category} />}
       {tab === 'controls' && <Controls category={profile.category} onOpen={setOriginal} onCategory={value => { updateProfile('category', value); setTab('workspace'); }} />}
-      {tab === 'records' && <section className="records-grid">{records.map(record => { const value = cleanWorkspace(record.workspace); return <article className="record-card glass" key={record.id}><div className="record-heading"><FileText size={25} /><h2>{record.name}</h2><IconButton icon={Trash2} label={`删除${record.name}`} onClick={() => setModal({ deleteRecord: record.id })} /></div><div className="record-summary"><span>{categoryName(value.profile.category)}</span><strong>{value.profile.total || '—'} 分</strong><span>{idsFromSlots(value.slots).length} 个志愿</span></div><Button onClick={() => { setDraft(cleanDraft(value)); setFocus(0); setTab('workspace'); setToast('方案已载入'); }}>载入方案</Button></article>; })}{!records.length && <div className="glass empty-state"><FolderOpen size={34} /><p>暂无保存方案</p><Button className="primary" onClick={() => setTab('workspace')}>填写志愿</Button></div>}</section>}
+      {tab === 'records' && <section className="records-grid">{records.map(record => { const value = cleanWorkspace(record.workspace); return <article className="record-card glass" key={record.id}><div className="record-heading"><FileText size={25} /><h2>{record.name}</h2><IconButton icon={Trash2} label={`删除${record.name}`} onClick={() => setModal({ deleteRecord: record.id })} /></div><div className="record-summary"><span>{categoryName(value.profile.category)}</span><strong>{value.profile.total || '—'} 分</strong><span>{idsFromSlots(value.slots).length} 个志愿</span></div><Button onClick={() => { setDraft(cleanDraft(value)); setFocus(0); setTab('workspace'); setToast(planNotice(record.workspace, value, '方案已载入')); }}>载入方案</Button></article>; })}{!records.length && <div className="glass empty-state"><FolderOpen size={34} /><p>暂无保存方案</p><Button className="primary" onClick={() => setTab('workspace')}>填写志愿</Button></div>}</section>}
     <footer className="workspace-nav glass"><nav aria-label="主导航">{tabs.map(t => <button type="button" key={t.id} aria-label={t.title} aria-current={tab === t.id ? 'page' : undefined} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}><t.icon size={19} /><span>{t.title}</span></button>)}</nav></footer>
     </main>
     {picker && <Picker {...picker} profile={profile} slots={slots} onChangeProfile={updateProfile} onSelect={selectItem} onClose={() => setPicker(null)} />}
@@ -204,7 +210,7 @@ function App() {
     {modal === 'clear' && <Modal title="清空志愿" onClose={() => setModal(null)}><p>确认清空当前志愿表？</p><div className="modal-actions"><Button onClick={() => setModal(null)}>取消</Button><Button className="primary" onClick={() => { setSlots(emptySlots()); setFocus(0); setModal(null); }}>确认清空</Button></div></Modal>}
     {modal?.deleteRecord && <Modal title="删除方案" onClose={() => setModal(null)}><p>确认删除此方案？</p><div className="modal-actions"><Button onClick={() => setModal(null)}>取消</Button><Button className="primary" onClick={() => { const next = records.filter(r => r.id !== modal.deleteRecord); try { localStorage.setItem(RECORD_KEY, JSON.stringify(next)); setRecords(next); setModal(null); } catch { setToast('删除失败，请检查存储权限'); } }}>确认删除</Button></div></Modal>}
     {modal === 'conditions' && <Modal title="报考条件" onClose={() => setModal(null)}><div className="conditions-form"><Select label="外语语种" value={profile.language} onChange={value => updateProfile('language', value)}><option>英语</option><option>日语</option></Select><label className="form-label">专科专业代码<input aria-label="专科专业代码" value={profile.vocationalCode} placeholder="六位代码" maxLength={7} onChange={e => updateProfile('vocationalCode', e.target.value)} /></label></div><div className="modal-actions"><Button className="primary" onClick={() => setModal(null)}>完成</Button></div></Modal>}
-    {modal === 'data' && <Modal title="数据说明" onClose={() => setModal(null)}><dl className="detail-list"><div><dt>专业计划</dt><dd>2026 年普通在校生计划</dd></div><div><dt>院校投档线</dt><dd>2022—2026 年官方原表</dd></div><div><dt>省控线</dt><dd>2022—2026 年</dd></div><div><dt>四级换算</dt><dd>四级成绩 × 17%，四舍五入取整，最高 120 分</dd></div><div><dt>成绩总分</dt><dd>包含外语折算成绩</dd></div><div><dt>模拟依据</dt><dd>历年趋势、分数波动与已知招生规模</dd></div><div><dt>报考压力</dt><dd>基于历年波动的升降情景，非实际报考人数预测</dd></div></dl><div className="source-links">{webSources.filter(s => /^cutoffs/.test(s.id) || s.id === 'plans2026').sort((a, b) => b.id.localeCompare(a.id)).map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer">{s.title}<ExternalLink size={17} /></a>)}</div></Modal>}
+    {modal === 'data' && <Modal title="数据说明" onClose={() => setModal(null)}><dl className="detail-list"><div><dt>专业计划</dt><dd>2027 年普通在校生计划</dd></div><div><dt>院校投档线</dt><dd>2022—2026 年官方原表</dd></div><div><dt>省控线</dt><dd>2022—2026 年</dd></div><div><dt>四级换算</dt><dd>四级成绩 × 17%，四舍五入取整，最高 120 分</dd></div><div><dt>成绩总分</dt><dd>包含外语折算成绩</dd></div><div><dt>模拟依据</dt><dd>历年趋势、分数波动与已知招生规模</dd></div><div><dt>报考压力</dt><dd>基于历年波动的升降情景，非实际报考人数预测</dd></div></dl><div className="source-links">{webSources.filter(s => /^cutoffs/.test(s.id) || s.id === 'plans2027').sort((a, b) => b.id.localeCompare(a.id)).map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer">{s.title}<ExternalLink size={17} /></a>)}</div></Modal>}
     {toast && <div className="toast" role="status"><Check size={20} /><span>{toast}</span><IconButton icon={X} label="关闭提示" onClick={() => setToast('')} /></div>}
   </div>;
 }

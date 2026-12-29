@@ -10,12 +10,13 @@ const ids = pool.slice(0, 6).map(m => m.id);
 test('网页模型使用多年可比记录，并排除2022年不可比的技能计分大类', () => {
   assert.equal(ids.length, 6);
   assert.ok(pool.some(m => model.estimate(m).years.length >= 4));
-  const finance = catalog.majors.find(m => m.collegeCode === '1342' && m.category === '财经类' && m.major === '财务管理');
+  const finance = catalog.queryMajors.find(m => m.collegeCode === '1342' && m.category === '财经类' && m.major === '财务管理');
   assert.equal(model.historyFor(finance).find(row => row.year === 2024).score, 353);
   for (const major of catalog.majors) {
     const estimate = model.estimate(major);
     if (!estimate) continue;
-    assert.equal(estimate.years[0], 2026);
+    assert.ok(estimate.years[0] <= 2026);
+    if (major.history.some(h => h.year === 2026)) assert.equal(estimate.years[0], 2026);
     assert.ok(estimate.mean >= catalog.control(major.category, 2026) && estimate.mean <= 500);
     assert.ok(estimate.sigma >= 10 && estimate.sigma <= 45);
     if (['电子信息类', '音乐类'].includes(major.category)) assert.ok(!estimate.years.includes(2022));
@@ -84,8 +85,8 @@ test('单年投档记录保留最新参考线，波动使用历年同类数据�
   assert.ok(olderEstimate && olderEstimate.years[0] < 2024);
 });
 
-test('截图的八个电子信息类志愿可联合分析并输出顺序命中比例', () => {
-  const selections = [['1111', '信息工程'], ['1242', '电子信息工程'], ['1120', '自动化'], ['1128', '信息工程'], ['1222', '轨道交通信号与控制'], ['1136', '电气工程及自动化'], ['1203', '微电子科学与工程'], ['1211', '电气工程及自动化']];
+test('在招的八个电子信息类志愿可联合分析并输出顺序命中比例', () => {
+  const selections = [['1242', '自动化'], ['1242', '电子信息工程'], ['1120', '自动化'], ['1128', '信息工程'], ['1222', '轨道交通信号与控制'], ['1136', '电气工程及自动化'], ['1203', '微电子科学与工程'], ['1211', '电气工程及自动化']];
   const selected = selections.map(([code, name]) => catalog.majors.find(m => m.collegeCode === code && m.major === name && m.category === '电子信息类'));
   assert.ok(selected.every(Boolean));
   const result = model.simulate({ ...profile, category: '电子信息类', total: 420 }, selected.map(m => m.id));
@@ -94,7 +95,7 @@ test('截图的八个电子信息类志愿可联合分析并输出顺序命中�
   assert.ok(Math.abs(result.results.reduce((sum, row) => sum + row.orderedProbability, 0) - result.overall) <= .5);
   assert.equal(result.results[4].model.basis, 'single-year');
   assert.equal(result.results[7].model.basis, 'single-year');
-  assert.equal(catalog.majors.filter(m => model.estimate(m)).length, 508);
+  assert.equal(catalog.majors.filter(m => model.estimate(m)).length, 491);
 });
 
 test('录取参考选择当前顺序的首次命中最高项，平分保留前位且资料不足不指定学校', () => {
@@ -122,7 +123,7 @@ test('趋势使用受限外推，最新投档线不是下一年录取的硬门�
 test('招生规模只改变波动，未来计划不进入历史估算；竞争情景不会伪造报考人数', () => {
   const major = catalog.find('c5aef3cfce3c');
   assert.ok(model.estimate({ ...major, plan: 10 }).sigma >= model.estimate({ ...major, plan: 100 }).sigma);
-  assert.equal(model.estimate({ ...major, plan: 10, planYear: 2027 }).capacityFactor, 1);
+  assert.equal(model.estimate({ ...catalog.find('91c43dd13403'), plan: 10 }, { latestYear: 2025 }).capacityFactor, 1);
   const competition = model.competitionModel(major.category, 2025);
   assert.equal(competition.applicants, null);
   assert.ok(competition.years.every(year => year <= 2025));

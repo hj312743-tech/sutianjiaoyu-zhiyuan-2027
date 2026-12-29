@@ -61,6 +61,7 @@ function cleanWorkspace(value) {
     const incoming = Array.isArray(value.slots) ? value.slots[index] : null;
     if (!incoming || typeof incoming !== 'object') return slot;
     const major = catalog.find(incoming.id);
+    if (incoming.id && (!major || !major.planYear)) return slot;
     if (major && !seen.has(major.id) && matchesLanguage(major, profile) && catalog.eligibility(major, profile).ok) { seen.add(major.id); return { collegeCode: major.collegeCode, id: major.id }; }
     if (catalog.majors.some(m => m.category === profile.category && m.collegeCode === incoming.collegeCode && matchesLanguage(m, profile))) return { collegeCode: incoming.collegeCode, id: '' };
     return slot;
@@ -152,7 +153,7 @@ function validateWorkspace(profile, slots) {
 function exportCsv(profile, slots) {
   const { total } = validateWorkspace(profile, slots);
   const cell = value => { let text = String(value ?? ''); if (/^[=+@\-\t\r]/.test(text)) text = "'" + text; return '"' + text.replace(/"/g, '""') + '"'; };
-  const rows = [[APP_TITLE, profile.category, '总分（含外语）', total], ['志愿顺序', '院校', '专业', '2026投档线', '2025投档线', '2026计划人数', '学费（元/年）', '历史报考条件']];
+  const rows = [[APP_TITLE, profile.category, '总分（含外语）', total], ['志愿顺序', '院校', '专业', '2026投档线', '2025投档线', '2027计划人数', '学费（元/年）', '2027报考条件']];
   slots.forEach((slot, index) => { const raw = catalog.find(slot.id); if (!raw) return; const m = catalog.decorate(raw); rows.push([String.fromCharCode(65 + index), m.college, m.major, m.line2026, m.line2025, m.plan, m.tuition, [m.language, m.requirement, m.note].filter(Boolean).join('；')]); });
   return '\ufeff' + rows.map(row => row.map(cell).join(',')).join('\r\n');
 }

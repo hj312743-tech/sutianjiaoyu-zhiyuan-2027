@@ -25,7 +25,7 @@ async function withApp(run, workspaceFixture) {
   const values = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator, HTMLElement: dom.window.HTMLElement, Event: dom.window.Event, MouseEvent: dom.window.MouseEvent, localStorage: dom.window.localStorage, IS_REACT_ACT_ENVIRONMENT: true };
   const previous = new Map(Object.keys(values).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   for (const [key, value] of Object.entries(values)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
-  const major = catalog.majors.find(m => m.collegeCode === '1119' && m.category === '财经类');
+  const major = catalog.majors.find(m => m.id === '91c43dd13403');
   const slots = emptySlots(); slots[0] = { collegeCode: major.collegeCode, id: major.id };
   const fixture = workspaceFixture || { profile: { ...DEFAULT_PROFILE, category: '财经类', total: '420', cet: '500' }, slots };
   const records = [{ id: 'saved-fixture', name: '已保存的方案', workspace: fixture }];
@@ -67,7 +67,7 @@ test('志愿表隐藏表头并保留各列，按实际投档分显示涨跌与�
   const cases = [
     ['c2155e7ea4e7', '410', '404', '+6', 'rising'],
     ['3775a765c8eb', '385', '386', '-1', 'falling'],
-    ['cd9c4c70773a', '426', '426', '0', 'steady'],
+    ['91c43dd13403', '348', '348', '0', 'steady'],
     ['ed1ad14c6bc1', '392', '—', null, null],
   ];
   cases.forEach(([id], index) => { slots[index] = { id, collegeCode: catalog.find(id).collegeCode }; });
@@ -144,14 +144,14 @@ test('分数倒挂仅标记后位院校专业，调整顺序与移除前项会�
 
 test('截图中的C、D、E志愿均高于B时全部标红，移除B后自动清除', async () => {
   const slots = emptySlots();
-  ['3c59b7e31543', '9b3bfbdbf3ad', '59e3fae8fa36', 'bd03fba904ce', 'e4a7b1065fa0'].forEach((id, index) => {
+  ['3c59b7e31543', '9b3bfbdbf3ad', '59e3fae8fa36', 'bd03fba904ce', '99a7d28c9315'].forEach((id, index) => {
     slots[index] = { collegeCode: catalog.find(id).collegeCode, id };
   });
 
   await withApp(async ({ click }) => {
     const markedLetters = () => [...document.querySelectorAll('.score-inversion .rank')].map(element => element.textContent);
     assert.deepEqual(markedLetters(), ['C', 'D', 'E']);
-    assert.deepEqual([...document.querySelectorAll('.score-inversion .line-cell:not(.previous) strong')].map(element => element.textContent), ['372', '341', '340']);
+    assert.deepEqual([...document.querySelectorAll('.score-inversion .line-cell:not(.previous) strong')].map(element => element.textContent), ['372', '341', '334']);
     assert.equal(document.querySelectorAll('.score-inversion .slot-picker.filled').length, 6);
     await click(document.querySelector('[aria-label="移除B志愿"]'));
     assert.deepEqual(markedLetters(), []);
@@ -172,11 +172,11 @@ test('手机院校与专业搜索可输入、点选，键盘高度变化和滚�
   }
   await act(async () => { viewport.offsetTop = 40; viewport.dispatchEvent(new dom.window.Event('scroll')); dom.window.dispatchEvent(new dom.window.Event('scroll')); });
   assert.ok(document.querySelector('.picker'));
-  const college = [...document.querySelectorAll('.picker-option')].find(e => e.textContent.includes('南京审计大学'));
+  const college = [...document.querySelectorAll('.picker-option')].find(e => e.textContent.includes('南京审计大学金审学院'));
   assert.ok(college); await click(college); assert.equal(document.querySelector('.picker'), null);
   await click(document.querySelector('[aria-label="A志愿选择专业"]'));
-  await input(document.querySelector('.picker-search input'), '经济');
-  const major = [...document.querySelectorAll('.picker-option')].find(e => e.textContent.includes('经济学'));
+  await input(document.querySelector('.picker-search input'), '会计');
+  const major = [...document.querySelectorAll('.picker-option')].find(e => e.textContent.includes('会计学'));
   assert.ok(major); await click(major);
   assert.equal(document.querySelector('.picker'), null);
   assert.equal(JSON.parse(localStorage.getItem(DRAFT_KEY)).slots[0].id, fixture.slots[0].id);
@@ -311,8 +311,8 @@ test('网页保存、修改后载入及CSV导出保留同一方案，已有记�
   await click(button(card, '载入方案'));
   assert.equal(document.querySelector('[aria-label="成绩总分"]').value, '430');
   assert.equal(document.querySelector('[aria-label="四级成绩"]').value, '');
-  assert.match(document.querySelector('[aria-label="A志愿选择院校"]').textContent, /南京审计大学/);
-  assert.match(document.querySelector('[aria-label="A志愿选择专业"]').textContent, /经济学/);
+  assert.match(document.querySelector('[aria-label="A志愿选择院校"]').textContent, /南京审计大学金审学院/);
+  assert.match(document.querySelector('[aria-label="A志愿选择专业"]').textContent, /会计学/);
   assert.deepEqual(JSON.parse(localStorage.getItem(DRAFT_KEY)).slots, fixture.slots);
 
   let exported, downloadName;
@@ -324,7 +324,7 @@ test('网页保存、修改后载入及CSV导出保留同一方案，已有记�
     const csv = await exported.text();
     assert.deepEqual([...new Uint8Array(await exported.arrayBuffer()).slice(0, 3)], [0xef, 0xbb, 0xbf]);
     assert.match(csv, /430/);
-    assert.ok(csv.includes('"A","南京审计大学","经济学","426","426","40","5200","不限"'));
+    assert.ok(csv.includes('"A","南京审计大学金审学院","会计学","348","348","120","18000","不限"'));
     assert.doesNotMatch(csv, /计划未接入|依据小程序|不等同/);
     assert.match(downloadName, /430分\.csv$/);
   } finally {
@@ -412,4 +412,37 @@ test('打开旧语种草稿时显示英语并恢复英语志愿备份，保存�
     assert.match(document.querySelector('[aria-label="B志愿选择专业"]').textContent, /财务管理/);
     assert.deepEqual(JSON.parse(localStorage.getItem(RECORD_KEY)), records);
   }, { profile: { ...DEFAULT_PROFILE, category: '财经类', language: '英语', languageFilter: '不限', total: '420' }, slots: current, slotsByLanguage: { 英语: previous, 不限: current } });
+});
+
+test('2027 停招院校不能通过历史草稿、保存方案或院校搜索恢复', async () => {
+  const slots = emptySlots();
+  slots[0] = { collegeCode: '1111', id: '01f4f924ea6d' };
+  slots[1] = { collegeCode: '1128', id: 'a73cb5027944' };
+  await withApp(async ({ click, input, records }) => {
+    const verify = () => {
+      assert.equal(document.querySelector('[aria-label="A志愿选择院校"]').textContent, '选择院校');
+      assert.equal(document.querySelector('[aria-label="B志愿选择专业"]').textContent, '信息工程');
+    };
+    verify();
+    await click([...document.querySelectorAll('footer button')].find(b => b.textContent.includes('我的方案')));
+    await click(document.querySelector('.record-card .button'));
+    verify();
+    assert.deepEqual(JSON.parse(localStorage.getItem(RECORD_KEY)), records);
+    await click(document.querySelector('[aria-label="A志愿选择院校"]'));
+    await input(document.querySelector('.picker-search input'), '1111');
+    assert.equal(document.querySelectorAll('.picker-option').length, 0);
+  }, { profile: { ...DEFAULT_PROFILE, category: '电子信息类', total: '420' }, slots });
+});
+
+test('2027 新增院校无历史分数也可填，计划人数与投档线分开显示', async () => {
+  await withApp(async ({ click, input }) => {
+    await click(document.querySelector('[aria-label="A志愿选择院校"]'));
+    await input(document.querySelector('.picker-search input'), '江苏建筑职业技术大学');
+    await click(document.querySelector('.picker-option'));
+    assert.equal(document.querySelector('[aria-label="A志愿选择专业"]').textContent, '装备智能化技术');
+    assert.equal(document.querySelector('.cutoff-score strong').textContent, '—');
+    assert.equal(document.querySelector('.cutoff-meta').textContent, '27计划 80');
+    await click(document.querySelector('[aria-label="A志愿专业条件"]'));
+    assert.match(document.querySelector('.detail-list').textContent, /2027 计划80 人/);
+  }, { profile: { ...DEFAULT_PROFILE, category: '机械工程类', total: '380' }, slots: emptySlots() });
 });

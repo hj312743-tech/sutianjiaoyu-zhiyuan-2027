@@ -10,7 +10,7 @@
 <view class="page-meta"><text class="tag">{{item.category}}</text><text class="tag">{{item.hasHistory ? '2025—2026' : '数据不足'}}</text></view>
 <view class="history-inline"><text>2026 <text class="strong blue">{{item.line2026}}</text></text><text>2025 <text class="strong">{{item.line2025}}</text></text><text>计划 <text class="strong">{{item.plan}}</text></text></view>
 <view wx:if="{{!item.eligibility.ok}}" class="notice amber">{{item.eligibility.reason}}</view>
-<view class="card-actions"><text class="tag muted">2026历史计划</text><view class="row"><button class="order-control" disabled="{{index === 0}}" data-id="{{item.id}}" data-direction="-1" bindtap="move" aria-label="上移志愿">↑</button><button class="order-control" disabled="{{index === items.length - 1}}" data-id="{{item.id}}" data-direction="1" bindtap="move" aria-label="下移志愿">↓</button></view></view>
+<view class="card-actions"><text class="tag muted">2027招生计划</text><view class="row"><button class="order-control" disabled="{{index === 0}}" data-id="{{item.id}}" data-direction="-1" bindtap="move" aria-label="上移志愿">↑</button><button class="order-control" disabled="{{index === items.length - 1}}" data-id="{{item.id}}" data-direction="1" bindtap="move" aria-label="下移志愿">↓</button></view></view>
 </view>
 <view wx:if="{{!items.length}}" class="card empty"><view class="empty-title">暂无意向志愿</view><button class="primary" bindtap="add">选择院校专业</button></view>
 <button class="primary" bindtap="simulate" disabled="{{!items.length || !profile || busy}}" loading="{{busy}}">{{busy ? '计算中' : '开始模拟'}}</button>

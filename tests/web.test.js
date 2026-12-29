@@ -29,8 +29,8 @@ test('分数倒挂比较跳过空位和缺少当年分数的志愿', () => {
 });
 
 test('后位志愿高于任一前位分数即标红，连续下降仍会比较更早的低分', () => {
-  const majors = ['3c59b7e31543', '9b3bfbdbf3ad', '59e3fae8fa36', 'bd03fba904ce', 'e4a7b1065fa0'].map(id => catalog.find(id));
-  assert.deepEqual(majors.map(major => catalog.decorate(major).line2026), [375, 228, 372, 341, 340]);
+  const majors = ['3c59b7e31543', '9b3bfbdbf3ad', '59e3fae8fa36', 'bd03fba904ce', '99a7d28c9315'].map(id => catalog.find(id));
+  assert.deepEqual(majors.map(major => catalog.decorate(major).line2026), [375, 228, 372, 341, 334]);
   const slots = majors.map(slot);
   assert.deepEqual(getScoreInversions(slots), [false, false, true, true, true]);
   const descending = [slots[0], slots[2], slots[3], slots[4], slots[1]];
@@ -301,4 +301,20 @@ test('旧语种草稿迁移补回英语备份并保留当前新增专业', () =>
   assert.equal(migrated.slotsByLanguage['不限'][0].id, unrestricted.id);
   assert.deepEqual(cleanDraft(JSON.parse(JSON.stringify(migrated))).slots, migrated.slots);
   assert.equal(JSON.stringify(old), snapshot);
+});
+
+test('2027 普通在校生目录按院校、专业和报考类别限定，旧代码不能替代新专业', () => {
+  assert.equal(new Set(catalog.majors.map(m => m.collegeCode)).size, 57);
+  assert.equal(catalog.majors.reduce((sum, m) => sum + m.plan, 0), 36016);
+  const marketing = catalog.majors.filter(m => m.collegeCode === '1804' && m.major === '市场营销');
+  assert.deepEqual(marketing.map(m => [m.category, m.plan]), [['管理类(理)', 65]]);
+  const profile = { ...DEFAULT_PROFILE, category: '财经类' };
+  const retired = { collegeCode: '1119', id: 'cd9c4c70773a' };
+  const kept = { collegeCode: '1807', id: '91c43dd13403' };
+  const restored = cleanWorkspace({ profile, slots: [retired, kept] });
+  assert.deepEqual(idsFromSlots(restored.slots), [kept.id]);
+  assert.equal(catalog.find(kept.id).majorCode, '02');
+  assert.throws(() => exportCsv(profile, [retired]), /2027/);
+  assert.throws(() => model.simulate(profile, [retired.id]), /2027/);
+  assert.match(exportCsv(profile, [kept]), /2027计划人数/);
 });

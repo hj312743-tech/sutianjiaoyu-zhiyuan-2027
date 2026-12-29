@@ -43,7 +43,7 @@ test('拒绝异类、重复、空志愿及未接入计划的历史专业',()=>{
   const historical=catalog.queryMajors.find(m=>!m.planYear);assert(historical);assert.equal(catalog.eligibility(historical,profile).ok,false);
 });
 test('专科专业与语种限制不能只看分数绕过',()=>{
-  const m={category:'医护类(理)',language:'英语',planYear:2026,requirement:'5202 护理类、520401K 中医学'};
+  const m=catalog.majors.find(m=>m.category==='医护类(理)'&&m.language==='限英语'&&m.requirement==='520201护理');
   assert.equal(catalog.eligibility(m,{...profile,category:m.category,vocationalCode:'520201'}).ok,true);
   assert.equal(catalog.eligibility(m,{...profile,category:m.category,vocationalCode:'510201'}).ok,false);
   assert.equal(catalog.eligibility(m,{...profile,category:m.category,vocationalCode:''}).ok,false);
@@ -51,7 +51,7 @@ test('专科专业与语种限制不能只看分数绕过',()=>{
 });
 test('低分不会绕过模拟省控门槛',()=>{const r=model.simulate({...profile,total:0,uncertainty:0},ids);assert.equal(r.overall,0);assert(r.results.every(r=>r.probability===0));});
 test('历史数据结构、分值、来源和专业关联可追溯',()=>{
-  assert.equal(catalog.majors.length,512);assert.equal(new Set(catalog.majors.map(m=>m.id)).size,512);
+  assert.equal(catalog.majors.length,585);assert.equal(new Set(catalog.majors.map(m=>m.id)).size,585);
   assert.equal(catalog.controls.length,21);assert.equal(catalog.control('新闻传播类',2024),301);
-  for(const m of catalog.majors){assert(m.plan>0);assert.equal(m.planYear,2026);for(const h of m.history){assert(h.score>=0&&h.score<=500);assert.equal(h.category,m.category);assert.equal(h.collegeCode,m.collegeCode);assert.equal(h.major,m.major);assert(catalog.sources.some(s=>s.id===h.sourceId));}}
+  for(const m of catalog.majors){assert(m.plan>0);assert.equal(m.planYear,2027);for(const h of m.history){assert(h.score>=0&&h.score<=500);assert.equal(h.category,m.category);assert.equal(h.collegeCode,m.collegeCode);assert.equal(h.major.replace(/\s/g,''),m.major.replace(/\s/g,'').replace(/\((医疗保险|卫生事业管理方向)\)$/,''));assert(catalog.sources.some(s=>s.id===h.sourceId));}}
 });

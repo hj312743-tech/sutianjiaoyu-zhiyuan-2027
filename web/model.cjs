@@ -7,7 +7,8 @@ const DECAY = .5;
 const TREND_DAMPING = .15;
 const controlMap = new Map(controls.map(row => [row.category, row.scores]));
 const normalize = value => String(value).replace(/\s/g, '').replace(/（/g, '(').replace(/）/g, ')');
-const identity = row => [row.collegeCode, normalize(row.category), normalize(row.major)].join('|');
+// 投档线原表省略公共事业管理的培养方向。
+const identity = row => [row.collegeCode, normalize(row.category), normalize(row.major).replace(/^公共事业管理\((医疗保险|卫生事业管理方向)\)$/, '公共事业管理')].join('|');
 const index = new Map();
 for (const rows of Object.values(history)) for (const row of rows) {
   const key = identity(row);
@@ -117,7 +118,7 @@ function estimate(major, { latestYear = 2026, referenceYear = 2026 } = {}) {
   const agePenalty = (latestYear - rows[0].year) * 6;
   const missingYearPenalty = rows.length > 1 ? Math.max(0, rows[0].year - rows[1].year - 1) * 4 : 0;
   const volatility = rows.length === 1 ? historicalVolatility(major, latestYear) : null;
-  const capacityFactor = major.planYear && major.planYear <= latestYear && Number(major.plan) > 0 ? clamp(Math.sqrt(40 / Number(major.plan)), .85, 1.4) : 1;
+  const capacityFactor = major.planYear && (major.planYear <= latestYear || (major.planYear === 2027 && latestYear === 2026 && referenceYear === 2026)) && Number(major.plan) > 0 ? clamp(Math.sqrt(40 / Number(major.plan)), .85, 1.4) : 1;
   return {
     mean: round(clamp(province + meanGap + trend.adjustment, province, 500)),
     sigma: round(clamp(Math.sqrt(variance + (volatility ? volatility.sigma ** 2 : 36) + missingYearPenalty ** 2 + agePenalty ** 2 + trend.adjustment ** 2) * capacityFactor, volatility ? 18 : 10, 45)),
