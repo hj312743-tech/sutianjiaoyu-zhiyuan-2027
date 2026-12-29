@@ -223,7 +223,7 @@ a:focus-visible {
   background: var(--surface-blue);
 }
 
-@media (max-width: 550px) {
+@media (max-width: 700px) {
   .header-inner {
     display: grid;
     grid-template-areas: "brand tools" "category language";
@@ -287,6 +287,18 @@ a:focus-visible {
     grid-column: 1 / -1;
     white-space: normal;
   }
+}
+
+@media (max-width: 385px) {
+  .header-language > span { display: none; }
+  .header-language > .select-field { width: 46px; }
+}
+
+@media (max-width: 350px) {
+  .header-inner { padding-inline: 6px; column-gap: 5px; }
+  .header-category { gap: 3px; padding-right: 4px; }
+  .header-category-picker select { font-size: 13px; }
+  .header-language { padding-inline: 5px; }
 }
 
 .site-credit {
